@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterpress</title>
+<style>
+:root {
+  --page: #f5f5f7; --surface: #ffffff; --surface-2: #fafafa; --line: #e3e3e8; --hair: #ededf0;
+  --ink: #1d1d1f; --ink-2: #515154; --muted: #86868b;
+  --brand: #c9621f; --brand-ink: #b4561a; --brand-soft: #fbefe6;
+  --accent: #0071e3; --accent-soft: #e8f1fc;
+  --gap: #fff1b8; --gap-ink: #7a5b00;
+  --bad: #c62828; --bad-soft: #fdecea; --ok: #1a7f37; --ok-soft: #e8f5ec;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05);
+  --desk: #e9e9ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0b0b0c; --surface: #1c1c1e; --surface-2: #232326; --line: #3a3a3d; --hair: #2c2c2e;
+    --ink: #f5f5f7; --ink-2: #c7c7cc; --muted: #8e8e93;
+    --brand: #e07a35; --brand-ink: #f08c48; --brand-soft: #3a2414;
+    --accent: #2997ff; --accent-soft: #10233a;
+    --bad: #ff6961; --bad-soft: #3a1717; --ok: #4cd964; --ok-soft: #12301a;
+    --shadow: none; --desk: #141416;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0b0b0c; --surface: #1c1c1e; --surface-2: #232326; --line: #3a3a3d; --hair: #2c2c2e;
+  --ink: #f5f5f7; --ink-2: #c7c7cc; --muted: #8e8e93;
+  --brand: #e07a35; --brand-ink: #f08c48; --brand-soft: #3a2414;
+  --accent: #2997ff; --accent-soft: #10233a;
+  --bad: #ff6961; --bad-soft: #3a1717; --ok: #4cd964; --ok-soft: #12301a;
+  --shadow: none; --desk: #141416;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ---------- app shell */
+.app { display: grid; grid-template-columns: 250px 380px minmax(0, 1fr); height: 100vh; }
+.side { background: var(--surface); border-right: 1px solid var(--hair); display: flex; flex-direction: column; min-height: 0; }
+.brandbar { padding: 18px 18px 12px; }
+.brandbar img { height: 24px; vertical-align: top; }
+.brandbar .name { display: block; }
+.brandbar .name { margin-top: 10px; font-size: 17px; }
+.logo-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display: none; } :root:not([data-theme="light"]) .logo-dark { display: inline; } }
+:root[data-theme="dark"] .logo-light { display: none; }
+:root[data-theme="dark"] .logo-dark { display: inline; }
+.brandbar .name { font-weight: 650; letter-spacing: -.01em; }
+.brandbar .name small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.search { margin: 0 14px 8px; position: relative; }
+.search input { width: 100%; border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 8px 10px 8px 32px; outline: none; }
+.search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--muted); }
+.list { overflow-y: auto; padding: 4px 10px 16px; flex: 1; }
+.grp { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 14px 8px 6px; }
+.item { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 9px; cursor: pointer; color: var(--ink-2); }
+.item:hover { background: var(--surface-2); color: var(--ink); }
+.item[aria-current="true"] { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
+.item .code { float: right; font-size: 11px; color: var(--muted); font-weight: 500; }
+.side-foot { padding: 12px 18px; border-top: 1px solid var(--hair); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.side-foot button { margin-left: auto; }
+
+.form { background: var(--surface-2); border-right: 1px solid var(--hair); overflow-y: auto; min-height: 0; }
+.form-head { padding: 20px 22px 6px; }
+.form-head h1 { font-size: 22px; margin: 0; letter-spacing: -.025em; line-height: 1.2; }
+.form-head p { margin: 6px 0 0; color: var(--ink-2); }
+.block { margin: 14px 16px; background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 14px 16px 16px; box-shadow: var(--shadow); }
+.block h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.block h2 .seg { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.fld { margin-top: 10px; }
+.fld:first-of-type { margin-top: 0; }
+.fld label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; color: var(--ink); }
+.fld label .opt { color: var(--muted); font-weight: 400; }
+.fld .help { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.fld input[type=text], .fld input[type=date], .fld input[type=number], .fld select, .fld textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 8px 10px; outline: none; }
+.fld textarea { resize: vertical; min-height: 70px; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fld.missing input, .fld.missing textarea, .fld.missing select { border-color: #e0b400; background: color-mix(in srgb, var(--gap) 35%, var(--surface)); }
+.money { position: relative; }
+.money span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.money input { padding-left: 22px !important; }
+.picker { padding-bottom: 12px; margin-bottom: 2px; border-bottom: 1px solid var(--hair); }
+.picker .help b { color: var(--ink-2); font-weight: 600; }
+.pick-row { display: flex; gap: 6px; align-items: center; }
+.pick-row input { flex: 1; min-width: 0; }
+.picks { list-style: none; margin: 10px 0 0; padding: 0; max-height: 280px; overflow-y: auto; border: 1px solid var(--hair); border-radius: 9px; }
+.picks li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-bottom: 1px solid var(--hair); }
+.picks li:last-child { border-bottom: 0; }
+.picks .pn { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; }
+.picks .pn small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picks .money { width: 104px; flex: none; }
+.picks .money input { padding-top: 5px !important; padding-bottom: 5px !important; }
+.picks .x { flex: none; border: 0; background: transparent; color: var(--muted); font-size: 17px; line-height: 1; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; }
+.picks .x:hover { background: var(--bad-soft); color: var(--bad); }
+.picks-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row2 .fld { margin-top: 10px; }
+.chk { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; }
+.seg { display: inline-flex; background: var(--hair); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: transparent; padding: 3px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.calc { margin-top: 10px; font-size: 13px; background: var(--accent-soft); color: var(--ink); border-radius: 9px; padding: 8px 10px; }
+.batch-info { font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.batch-info b { color: var(--ink); }
+.batch-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.batch-table td, .batch-table th { border-bottom: 1px solid var(--hair); padding: 4px 6px; text-align: left; }
+.batch-table th { color: var(--muted); font-weight: 600; }
+
+/* ---------- preview */
+.preview { display: flex; flex-direction: column; min-height: 0; background: var(--desk); }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: color-mix(in srgb, var(--page) 85%, transparent); border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
+.status { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; }
+.status.bad { background: var(--bad-soft); color: var(--bad); }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status svg { width: 13px; height: 13px; }
+.spacer { flex: 1; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+.btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.pager { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.stage { flex: 1; overflow: auto; padding: 24px; }
+.notice { max-width: 794px; margin: 0 auto 12px; font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); display: none; }
+.notice.show { display: block; }
+.notice.warn { background: var(--gap); color: var(--gap-ink); }
+#pages { margin: 0 auto; width: 794px; }
+
+/* ---------- the letter (A4, mm units so print matches) */
+.sheet { width: 210mm; min-height: 297mm; background: #fff; color: #1a1a1a; margin: 0 auto 24px; box-shadow: 0 2px 10px rgba(0,0,0,.12), 0 20px 40px rgba(0,0,0,.08);
+  position: relative; padding: 14mm 20mm 24mm; font: 10.5pt/1.4 Arial, "Helvetica Neue", Helvetica, sans-serif; }
+.lh { display: flex; justify-content: space-between; align-items: flex-start; }
+.lh img { height: 13mm; }
+.lh .addr { text-align: right; font-size: 8.5pt; line-height: 1.45; color: #444; }
+.lh .addr b { color: var(--brand-ink-print, #b4561a); font-weight: 600; }
+.rule { height: 0; border-top: 1.2pt solid #c9621f; margin: 4mm 0 6mm; }
+.top { display: flex; justify-content: space-between; gap: 10mm; min-height: 24mm; }
+.recip { white-space: pre-line; }
+.meta { text-align: right; white-space: nowrap; }
+.meta div { margin-bottom: 1mm; }
+.hand { font-style: italic; color: #555; margin-top: 2mm; }
+.urgent { font-weight: 700; letter-spacing: .08em; color: #b3261e; margin: 4mm 0 0; }
+.sal { margin: 4mm 0 3mm; }
+.subj { font-weight: 700; margin: 0 0 3mm; }
+.lb p, .sheet > p { margin: 0 0 2.6mm; }
+.lb ul { margin: 0 0 3.2mm; padding-left: 6mm; }
+.lb li { margin-bottom: 1.5mm; }
+.lb blockquote { margin: 0 0 3.2mm; padding: 2mm 4mm; border-left: 2pt solid #ddd; color: #333; white-space: pre-line; }
+.dt { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; }
+.dt td { border: .6pt solid #d8d8d8; padding: 2mm 3mm; vertical-align: top; }
+.dt td:first-child { width: 38%; background: #f6f3f0; font-weight: 600; }
+.dt td { white-space: pre-line; }
+.bank { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.5pt; }
+.bank th { text-align: left; font-weight: 600; background: #f6f3f0; border: .6pt solid #d8d8d8; padding: 1.5mm 3mm; }
+.bank td { border: .6pt solid #d8d8d8; padding: 1.5mm 3mm; }
+.sign-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+.sign { margin-top: 4mm; }
+.sign .who { margin-top: 10mm; font-weight: 700; }
+.enc { font-size: 9pt; color: #444; text-align: right; max-width: 70mm; }
+.foot { position: absolute; left: 20mm; right: 20mm; bottom: 8mm; border-top: .6pt solid #e2d6cc; padding-top: 2.5mm; font-size: 7pt; line-height: 1.5; color: #777; text-align: center; }
+.gap { background: #fff1b8; color: #7a5b00; border-radius: 2px; padding: 0 2px; font-weight: 600; box-shadow: 0 0 0 1px #f0d36b inset; }
+.lb[contenteditable="true"] { outline: 2px dashed #6aa6ef; outline-offset: 3mm; border-radius: 1mm; }
+.over { position: absolute; left: 0; right: 0; top: 297mm; border-top: 1px dashed #d33; }
+.over span { position: absolute; right: 4mm; top: -6mm; font: 600 8pt Arial, sans-serif; color: #d33; background: #fff; padding: 0 2mm; }
+
+/* ---------- dialogs */
+dialog { border: 0; border-radius: 16px; padding: 0; width: min(560px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+.dlg { padding: 20px 22px; }
+.dlg h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.02em; }
+.dlg p, .dlg li { color: var(--ink-2); }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px 18px; }
+kbd { font: 12px Consolas, monospace; background: var(--hair); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- responsive */
+@media (max-width: 1200px) { .app { grid-template-columns: 220px 340px minmax(0, 1fr); } }
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; height: auto; }
+  .side { border-right: 0; border-bottom: 1px solid var(--hair); }
+  .list { max-height: 240px; }
+  .form { border-right: 0; }
+  .stage { padding: 16px; }
+  #pages { width: auto; }
+}
+
+/* ---------- print: only the letters */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { height: auto; background: #fff; }
+  .side, .form, .toolbar, .notice, .over, dialog { display: none !important; }
+  .app { display: block; height: auto; }
+  .preview, .stage { display: block; padding: 0; background: #fff; overflow: visible; }
+  #pages { width: auto; zoom: 1 !important; }
+  .sheet { margin: 0; box-shadow: none; break-after: page; display: block !important; }
+  .sheet:last-child { break-after: auto; }
+  .lb[contenteditable] { outline: 0; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brandbar"><img src="LOGO_DATA_URI" alt="Letterpress" class="logo-light"><img src="LOGO_WHITE_DATA_URI" alt="Letterpress" class="logo-dark"><div class="name">Letterpress</div></div>
+    <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Find a letter" aria-label="Find a letter"></div>
+    <nav class="list" id="list"></nav>
+    <div class="side-foot"><span>Nothing is sent or saved online</span><button class="btn small" id="helpBtn" type="button">Help</button><button class="btn small" id="themeBtn" type="button">Auto</button></div>
+  </aside>
+
+  <main class="form" id="form"></main>
+
+  <section class="preview">
+    <div class="toolbar">
+      <span class="status" id="status"></span>
+      <span class="pager" id="pager"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="editBtn" type="button" title="Change the wording of this letter before printing">Edit wording</button>
+      <button class="btn" id="copyBtn" type="button" title="Copy the letter to paste into Word or an email">Copy</button>
+      <button class="btn primary" id="printBtn" type="button">Print or save as PDF</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="notice" id="notice"></div>
+      <div id="pages"></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="help"><div class="dlg">
+  <h3>How to use Letterpress</h3>
+  <ol>
+    <li>Pick a letter on the left.</li>
+    <li>Fill in the details. Anything still needed is highlighted in yellow, both in the form and on the letter.</li>
+    <li>Click <b>Print or save as PDF</b>. To save a PDF, choose <b>Save as PDF</b> or <b>Microsoft Print to PDF</b> as the printer. Turn off "Headers and footers" in More settings.</li>
+  </ol>
+  <p><b>Several tenants at once:</b> on arrears and notice letters, switch the recipient box to <b>Several</b>. Add tenants from the list one at a time, or type part of an address (for example <i>Maple Court</i>) and click <b>Add all</b>. On arrears letters, type each tenant's balance next to their name. You can also paste rows straight from Excel, including the heading row (for example Name, Address, Postcode, Balance). You get one letter per tenant, all in one print job.</p>
+  <p><b>Changing the wording:</b> click <b>Edit wording</b> and type straight onto the letter. Your changes stay until you pick another letter or click <b>Reset wording</b>.</p>
+  <p><b>Finding a tenant:</b> start typing a name, address or property key in <b>Find a tenant</b> and pick from the list. The name, address and tenant ref fill in, and you can still change them. The list has no postcodes, so add the postcode to the address yourself.</p>
+  <p><b>Privacy:</b> this page runs entirely on your computer. Nothing you type is saved or sent anywhere. The tenant list (names, addresses and references, no balances) is built into this file, so keep it on the shared drive and don't email it. Only your own name and job title are remembered, so you don't have to type them each time.</p>
+</div><div class="dlg-foot"><button class="btn primary" type="button" onclick="this.closest('dialog').close()">Got it</button></div></dialog>
+
+<datalist id="tenantList"></datalist>
+
+<script>
+(function () {
+'use strict';
+
+// ======================================================================
+// Organisation details (change here if they ever change)
+// ======================================================================
+var ORG = {
+  name: 'Oakridge Housing',
+  addr: ['Oakridge House', '1 Example Street', 'London AB1 2CD'],
+  phone: '020 7946 0100',
+  email: 'admin@example.org',
+  web: 'www.example.org',
+  foot: ['Oakridge Housing Limited  ·  Registered Society under the Co-operative and Community Benefit Societies Act 2014, No. 10000R',
+         'Regulator of Social Housing Registration No. C0000  ·  Member of the National Housing Federation'],
+  bank: { name: 'OAKRIDGE HOUSING LTD RENT ACCOUNT', sort: '00-00-00', acc: '00000000' }
+};
+// Current tenants, filled in by build.ps1 (k tenant key, n name, p property key, a address, t tenancy type)
+var TENANTS = /*TENANTS*/[]/*END*/;
+// England and Wales bank holidays, used when counting working days
+var BANK_HOLS = ['2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28',
+                 '2027-01-01','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28'];
+
+// ======================================================================
+// Helpers
+// ======================================================================
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parseIso(s) { if (!s) return null; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function longDate(s) { var d = typeof s === 'string' ? parseIso(s) : s; return d ? d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() : ''; }
+function money(n) { return '£' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function num(s) { if (s == null) return NaN; var v = parseFloat(String(s).replace(/[£,\s]/g, '')); return v; }
+function addWorkingDays(from, n) {
+  var d = new Date(from.getTime()), added = 0;
+  while (added < n) { d.setDate(d.getDate() + 1); var w = d.getDay(); if (w !== 0 && w !== 6 && BANK_HOLS.indexOf(iso(d)) < 0) added++; }
+  return d;
+}
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function firstLine(addr) { return String(addr || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean)[0] || ''; }
+function joinAnd(arr) { arr = arr.filter(Boolean); return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1]; }
+var FREQ = { week: { label: 'each week', n: 'weekly' }, fortnight: { label: 'every two weeks', n: 'fortnightly' }, month: { label: 'each month', n: 'monthly' } };
+function quarters() {
+  var out = [], d = new Date(); var q = Math.floor(d.getMonth() / 3), y = d.getFullYear();
+  for (var i = 0; i < 5; i++) {
+    q--; if (q < 0) { q = 3; y--; }
+    out.push(MONTHS[q * 3] + ' ' + y + ' to ' + MONTHS[q * 3 + 2] + ' ' + y);
+  }
+  return out;
+}
+
+// ======================================================================
+// Field library
+// ======================================================================
+var today = iso(new Date());
+var F = {
+  balance:    { k: 'balance', l: 'Arrears balance', t: 'money', batch: 'balance' },
+  asOf:       { k: 'asOf', l: 'Balance as of', t: 'date', def: today },
+  prev1:      { k: 'prev1', l: 'Date of letter 1', t: 'date' },
+  prev2:      { k: 'prev2', l: 'Date of letter 2', t: 'date' },
+  prev3:      { k: 'prev3', l: 'Date of letter 3', t: 'date' },
+  calls:      { k: 'calls', l: 'Times we tried to phone', t: 'number', opt: true, help: 'Leave blank to leave this out.' },
+  instalment: { k: 'instalment', l: 'Amount towards arrears', t: 'money' },
+  frequency:  { k: 'frequency', l: 'How often', t: 'select', opts: [['week', 'Weekly'], ['fortnight', 'Fortnightly'], ['month', 'Monthly']], def: 'week' },
+  startDate:  { k: 'startDate', l: 'First payment', t: 'date' },
+  method:     { k: 'method', l: 'Paid by', t: 'select', opts: [['Standing order', 'Standing order'], ['Bank transfer', 'Bank transfer'], ['Payment at our office', 'Payment at our office'], ['Deduction from Universal Credit', 'Deduction from Universal Credit']], def: 'Standing order' },
+  planDate:   { k: 'planDate', l: 'Date the plan was agreed', t: 'date' },
+  missed:     { k: 'missed', l: 'Payments missed', t: 'text', ph: 'e.g. the payments due on 3 and 10 October 2026' },
+  quarter:    { k: 'quarter', l: 'Statement period', t: 'select', opts: quarters().map(function (q) { return [q, q]; }) },
+  what:       { k: 'what', l: 'What is happening', t: 'text', ph: 'e.g. Pest control visit' },
+  explain:    { k: 'explain', l: 'Explain why', t: 'area', ph: 'e.g. We have had reports of mice in the building, so our contractor will treat every room.' },
+  vDate:      { k: 'vDate', l: 'Date', t: 'date' },
+  vTime:      { k: 'vTime', l: 'Time', t: 'text', ph: 'e.g. 11am to 1pm' },
+  todo:       { k: 'todo', l: 'What tenants need to do', t: 'area', opt: true, ph: 'e.g. Clear the area under your bed and in kitchen cupboards.' },
+  engineer:   { k: 'engineer', l: 'Engineer or company', t: 'text', opt: true, ph: 'e.g. ABC Heating Ltd', help: 'Leave blank for "our Gas Safe registered engineer".' },
+  repair:     { k: 'repair', l: 'Repair', t: 'text', ph: 'e.g. Replace leaking kitchen tap' },
+  jobRef:     { k: 'jobRef', l: 'Job number', t: 'text', opt: true },
+  contractor: { k: 'contractor', l: 'Contractor', t: 'text', opt: true },
+  purpose:    { k: 'purpose', l: 'What the visit was for', t: 'text', ph: 'e.g. annual gas safety check' },
+  isGas:      { k: 'isGas', l: 'This was a gas safety check', t: 'check' },
+  received:   { k: 'received', l: 'Complaint received on', t: 'date', def: today },
+  cRef:       { k: 'cRef', l: 'Complaint reference', t: 'text', opt: true },
+  summary:    { k: 'summary', l: 'Our understanding of the complaint', t: 'area', ph: 'In one or two sentences, in plain words.' },
+  tName:      { k: 'tName', l: 'Tenant name', t: 'text' },
+  tAddr:      { k: 'tAddr', l: 'Tenant address', t: 'area', ph: 'Flat 2\n14 Maple Court\nLondon AB1 2CD' },
+  tStart:     { k: 'tStart', l: 'Tenancy start date', t: 'date' },
+  tType:      { k: 'tType', l: 'Tenancy type', t: 'select', opts: [['Assured', 'Assured'], ['Assured shorthold', 'Assured shorthold'], ['Starter (assured shorthold)', 'Starter (assured shorthold)'], ['Licence', 'Licence'], ['Secure', 'Secure']], def: 'Assured' },
+  rentW:      { k: 'rentW', l: 'Weekly rent', t: 'money' },
+  svcW:       { k: 'svcW', l: 'Weekly service charge', t: 'money', opt: true },
+  subject:    { k: 'subject', l: 'Subject', t: 'text', ph: 'e.g. Your request for a parking permit' },
+  body:       { k: 'body', l: 'Letter text', t: 'area', rows: 10, ph: 'Type the letter. Leave a blank line between paragraphs.' }
+};
+
+// ======================================================================
+// Shared paragraphs
+// ======================================================================
+var P = {
+  advice: 'You can also get free, independent advice from Citizens Advice on 0800 144 8848 or StepChange Debt Charity on 0800 138 1111.',
+  ie: 'If you are having money problems, please tell us why. We will ask you to fill in an income and expenditure form so we can agree a payment plan you can afford.',
+  benefitHelp: 'We can help you with Housing Benefit or Universal Credit claims, including asking for your housing costs to be paid to us directly.',
+  repairs: 'If you think you have held back rent because of repairs that are our responsibility, please fill in the enclosed repairs form and return it within 7 days. If we do not receive it, we will take it that the arrears are not related to repairs.'
+};
+
+// ======================================================================
+// The letters
+// ======================================================================
+var LETTERS = [
+  { id: 'ar1', group: 'Rent and arrears', title: 'Arrears letter 1', code: 'AR1', batch: true, pay: true,
+    about: 'First letter when an account falls into arrears. The tenant has 14 days to get in touch.',
+    fields: [F.balance, F.asOf],
+    subject: function (h) { return 'Rent arrears: ' + h.addr1(); },
+    body: function (h) { return [
+      'We are writing because your rent account is in arrears. On ' + h.d('asOf') + ' you owed <b>' + h.m('balance') + '</b>.',
+      'We understand that money problems can happen to anyone, and we want to help you put this right before it affects your tenancy. Please:',
+      { ul: ['contact us within 14 days of this letter to agree how you will clear the arrears',
+             'keep paying your full rent, so the balance does not grow',
+             'tell us if you are having money problems. We will ask you to fill in an income and expenditure form so we can agree a payment plan you can afford',
+             'check that Housing Benefit or Universal Credit have everything they need, if they pay your rent. ' + P.benefitHelp] },
+      'If we do not hear from you within 14 days, we will move to the next stage of our arrears process.',
+      'If you already have a payment plan with us and are keeping to it, this letter is just to confirm your balance and you do not need to do anything.'
+    ]; } },
+
+  { id: 'ar2', group: 'Rent and arrears', title: 'Arrears letter 2', code: 'AR2', batch: true, pay: true, urgent: true,
+    about: 'Second letter, sent when there has been no reply to letter 1. 14 days to respond.',
+    fields: [F.balance, F.asOf, F.prev1],
+    enc: ['Rent statement', 'Income and expenditure form'],
+    subject: function (h) { return 'Rent arrears: ' + h.addr1(); },
+    body: function (h) { return [
+      'Further to our letter of ' + h.d('prev1') + ', your rent account is still in arrears. On ' + h.d('asOf') + ' you owed <b>' + h.m('balance') + '</b>. A copy of your rent statement is enclosed.',
+      'Please contact us within 14 days to discuss how you will pay off the arrears. If you do not, Oakridge Housing will have to take further action.',
+      'If there is a delay with your Housing Benefit or Universal Credit, please contact the council or the DWP straight away to sort it out, and let us know what is happening. ' + P.benefitHelp,
+      P.ie, P.advice,
+      'Whatever the problem, please speak to us now, before your home is put at risk.'
+    ]; } },
+
+  { id: 'ar3', group: 'Rent and arrears', title: 'Arrears letter 3', code: 'AR3', batch: true, pay: true, urgent: true,
+    about: 'Third letter. Explains it is a breach of tenancy and asks about repairs. 7 days to respond.',
+    fields: [F.balance, F.asOf, F.prev1, F.prev2],
+    enc: ['Rent statement', 'Repairs form', 'Income and expenditure form'],
+    subject: function (h) { return 'Rent arrears: ' + h.addr1(); },
+    body: function (h) { return [
+      'We wrote to you on ' + h.d('prev1') + ' and ' + h.d('prev2') + ' about the arrears on your rent account. On ' + h.d('asOf') + ' you owed <b>' + h.m('balance') + '</b>. A copy of your rent statement is enclosed.',
+      'Not paying rent when it is due is a breach of your tenancy agreement. Because the debt is still outstanding, Oakridge Housing will need to take further action.',
+      P.repairs,
+      'If you are waiting for a Housing Benefit decision, please ask the council for a letter confirming they have everything they need to assess your claim, and send us a copy. ' + P.benefitHelp,
+      P.ie, P.advice,
+      '<b>If we do not hear from you within 7 days of this letter, we will move to the next stage of the arrears recovery process.</b>'
+    ]; } },
+
+  { id: 'ar4', group: 'Rent and arrears', title: 'Arrears letter 4 (final)', code: 'AR4', batch: true, pay: true, urgent: true,
+    about: 'Final letter before legal action. 7 days to pay in full or agree a plan.',
+    fields: [F.balance, F.asOf, F.prev1, F.prev2, F.prev3, F.calls],
+    enc: ['Rent statement', 'Repairs form', 'Income and expenditure form'],
+    subject: function (h) { return 'Final notice before legal action: rent arrears at ' + h.addr1(); },
+    body: function (h) {
+      var calls = h.raw('calls'); calls = calls && +calls > 0 ? ', and tried to phone you ' + (+calls === 1 ? 'once' : esc(calls) + ' times') + ',' : '';
+      return [
+      'We wrote to you on ' + h.d('prev1') + ', ' + h.d('prev2') + ' and ' + h.d('prev3') + calls + ' about the arrears on your rent account, but we have not been able to agree a way forward with you. On ' + h.d('asOf') + ' you owed <b>' + h.m('balance') + '</b>. A copy of your rent statement is enclosed.',
+      '<b>If the full amount is not paid, or a payment plan is not agreed, within 7 days of this letter, we will start legal action to recover the debt.</b> This could lead to Oakridge Housing seeking possession of your home, and you may have to pay the legal costs. A court judgment could also affect your credit rating.',
+      P.repairs,
+      'We still want to help. If there is a reason you cannot pay, please tell us. We can help with Housing Benefit or Universal Credit claims and agree an affordable payment plan based on your income and outgoings. We will confirm any plan in writing, including the dates you need to keep to.',
+      P.advice
+    ]; } },
+
+  { id: 'plan', group: 'Rent and arrears', title: 'Payment plan agreed', code: 'PP', pay: true,
+    about: 'Confirms an arrears payment plan in writing, with the date the arrears will be cleared.',
+    fields: [F.balance, F.asOf, F.instalment, F.frequency, F.startDate, F.method],
+    calc: function (v) { var c = clearDate(v); return c ? 'At this rate the arrears are cleared by about <b>' + longDate(c.date) + '</b> (' + c.n + ' payments).' : ''; },
+    subject: function (h) { return 'Your payment plan: ' + h.addr1(); },
+    body: function (h, v) {
+      var c = clearDate(v), fr = FREQ[v.frequency] || FREQ.week;
+      return [
+      'Thank you for speaking to us about your rent account. This letter confirms the payment plan we agreed.',
+      { table: [['Arrears on ' + h.d('asOf'), h.m('balance')],
+                ['You will pay', h.m('instalment') + ' ' + fr.label + ', on top of your normal rent'],
+                ['First payment', h.d('startDate')],
+                ['Paid by', h.t('method')],
+                ['Arrears cleared by', c ? 'About ' + longDate(c.date) + ', if every payment is made' : h.gap('clear date')]] },
+      'Please keep paying your full rent as well as these payments. If your circumstances change and you cannot keep to the plan, contact us straight away, before you miss a payment, so we can look at it again.',
+      'If payments are missed and we have not heard from you, we may restart the arrears process.'
+    ]; } },
+
+  { id: 'broken', group: 'Rent and arrears', title: 'Payment plan not kept', code: 'PPB', pay: true, urgent: true,
+    about: 'When a tenant has missed payments under an agreed plan. 7 days to get back on track.',
+    fields: [F.planDate, F.instalment, F.frequency, F.missed, F.balance, F.asOf],
+    subject: function (h) { return 'Your payment plan has not been kept: ' + h.addr1(); },
+    body: function (h, v) { var fr = FREQ[v.frequency] || FREQ.week; return [
+      'On ' + h.d('planDate') + ' we agreed that you would pay ' + h.m('instalment') + ' ' + fr.label + ' towards your rent arrears, on top of your rent. Our records show that you have missed ' + h.t('missed') + '.',
+      'On ' + h.d('asOf') + ' your arrears were <b>' + h.m('balance') + '</b>.',
+      'Please contact us within 7 days to bring the plan up to date or, if your circumstances have changed, to agree a new one. If we do not hear from you, we will restart the arrears process, which could lead to legal action.',
+      P.advice
+    ]; } },
+
+  { id: 'qrs', group: 'Rent and arrears', title: 'Quarterly rent statement', code: 'QRS', batch: true, pay: true,
+    about: 'Covering letter to go with each tenant\'s quarterly rent statement.',
+    fields: [F.quarter],
+    enc: ['Rent statement'],
+    subject: function () { return 'Quarterly rent statement'; },
+    body: function (h) { return [
+      'Please find enclosed your rent statement for ' + h.t('quarter') + '. It shows your rent payments, any balance owed and any other charges or credits on your account over the last three months.',
+      'Paying your rent on time helps you avoid arrears, which could lead to you losing your home. If arrears build up, we take these steps:',
+      { ol: ['<b>Arrears letters:</b> we write to you, then send three more letters over five weeks. If we hear nothing, legal action starts.',
+             '<b>Section 8 notice:</b> we serve notice to start recovering the property.',
+             '<b>Court:</b> we apply to the court and write to you 10 days before the hearing.',
+             '<b>Possession:</b> if the court grants possession, you will have to leave your home and may have to pay court costs.',
+             '<b>Bailiffs and debt recovery:</b> if you do not leave, we apply for bailiffs and recover the debt.'] },
+      'If you have any questions or would like to talk about your rent account, please call us on ' + ORG.phone + '.'
+    ]; } },
+
+  { id: 'verify', group: 'Rent and arrears', title: 'Rent verification', code: 'RV', formal: true,
+    about: 'Confirms a tenancy and rent to the council, DWP or another organisation. Address it to the organisation.',
+    recipLabel: 'Organisation', recipPh: 'Housing Benefit Department\nSample Borough Council\nPO Box 100\nSampletown AB1 1AA',
+    fields: [F.tName, F.tAddr, F.tStart, F.tType, F.rentW, F.svcW],
+    subject: function (h) { return 'Rent verification: ' + h.t('tName') + ', ' + h.first('tAddr'); },
+    body: function (h, v) {
+      var r = num(v.rentW), s = num(v.svcW), rows = [['Tenant', h.t('tName')], ['Address', h.t('tAddr')], ['Tenancy start date', h.d('tStart')], ['Tenancy type', h.t('tType')], ['Weekly rent', h.m('rentW')]];
+      if (!isNaN(s) && s > 0) { rows.push(['Weekly service charge', money(s)]); if (!isNaN(r)) rows.push(['Total weekly charge', '<b>' + money(r + s) + '</b>']); }
+      return [
+      'We confirm that ' + h.t('tName') + ' is a tenant of Oakridge Housing. The details of the tenancy are below.',
+      { table: rows },
+      'Please contact us on ' + ORG.phone + ' or at ' + ORG.email + ' if you need any more information.'
+    ]; } },
+
+  { id: 'notice', group: 'Repairs and visits', title: 'Notice of visit or works', code: 'TN', batch: true, hand: true,
+    about: 'Tells tenants about a visit, works or a disruption. Can go to all tenants in a building.',
+    recipPh: 'All tenants\nRooms 1–41, 10 Cedar Lodge\nLondon AB1 2CD', salPh: 'Dear Tenant',
+    fields: [F.what, F.explain, F.vDate, F.vTime, F.todo],
+    subject: function (h) { return h.t('what') + ' on ' + h.d('vDate'); },
+    body: function (h, v) {
+      var rows = [['Date', h.d('vDate')], ['Time', h.t('vTime')]];
+      if (v.todo && v.todo.trim()) rows.push(['What you need to do', h.t('todo')]);
+      return [ h.para('explain'), { table: rows },
+        'If this date is a problem, or you have any questions, please call us on ' + ORG.phone + '. Thank you for your co-operation.' ]; } },
+
+  { id: 'gas', group: 'Repairs and visits', title: 'Gas safety check appointment', code: 'GS', batch: true,
+    about: 'Books the annual gas safety check and explains it is a legal requirement.',
+    fields: [F.vDate, F.vTime, F.engineer],
+    subject: function (h) { return 'Annual gas safety check on ' + h.d('vDate'); },
+    body: function (h, v) { return [
+      'The law requires us to check the gas appliances, pipework and flues in your home every year to make sure they are safe. We have booked your next check.',
+      { table: [['Date', h.d('vDate')], ['Time', h.t('vTime')], ['Engineer', v.engineer && v.engineer.trim() ? h.t('engineer') : 'Our Gas Safe registered engineer']] },
+      'The check takes about 30 to 45 minutes. Please make sure an adult is at home to let the engineer in. Engineers always carry identification, so please ask to see it.',
+      'If this appointment is not convenient, please call us on ' + ORG.phone + ' at least 24 hours before so we can rebook it. Your tenancy agreement requires you to give us access for this check, as it keeps you and your neighbours safe.'
+    ]; } },
+
+  { id: 'repair', group: 'Repairs and visits', title: 'Repair appointment', code: 'RA',
+    about: 'Confirms the date and time of a repair.',
+    fields: [F.repair, F.jobRef, F.vDate, F.vTime, F.contractor],
+    subject: function (h) { return 'Repair appointment on ' + h.d('vDate'); },
+    body: function (h, v) {
+      var rows = [['Repair', h.t('repair')]];
+      if (v.jobRef && v.jobRef.trim()) rows.push(['Job number', h.t('jobRef')]);
+      rows.push(['Date', h.d('vDate')], ['Time', h.t('vTime')]);
+      if (v.contractor && v.contractor.trim()) rows.push(['Contractor', h.t('contractor')]);
+      return [
+      'We have booked an appointment for the following repair at your home.',
+      { table: rows },
+      'Please make sure someone aged 18 or over is at home to let the contractor in, and clear the area around the repair if you can.',
+      'If you need to change the appointment, please call us on ' + ORG.phone + ' at least 24 hours before.'
+    ]; } },
+
+  { id: 'noaccess', group: 'Repairs and visits', title: 'Missed appointment (no access)', code: 'NA',
+    about: 'When a contractor or officer could not get in. Asks the tenant to rebook within 7 days.',
+    fields: [F.purpose, F.vDate, F.vTime, F.isGas],
+    subject: function (h) { return 'We could not get into your home on ' + h.d('vDate'); },
+    body: function (h, v) {
+      var out = [
+        'On ' + h.d('vDate') + ', between ' + h.t('vTime') + ', we called at your home to carry out the ' + h.t('purpose') + ', but we could not get in.',
+        'Please call us on ' + ORG.phone + ' within 7 days of this letter to arrange a new appointment.'];
+      if (v.isGas) out.push('<b>The gas safety check is a legal requirement, and your tenancy agreement requires you to give us access for it.</b> If we cannot arrange access, we may have to take further action, as allowed under your tenancy agreement, to make sure your home is safe.');
+      out.push('Thank you for your help.');
+      return out; } },
+
+  { id: 'complaint', group: 'Complaints', title: 'Complaint acknowledgement', code: 'CA',
+    about: 'Acknowledges a stage 1 complaint and gives the response date: 10 working days after this letter, as set out in the Housing Ombudsman Complaint Handling Code.',
+    fields: [F.received, F.cRef, F.summary],
+    calc: function (v) { var d = parseIso(v.date) || new Date(); return 'Full response due by <b>' + longDate(addWorkingDays(d, 10)) + '</b>: 10 working days after the date of this letter, not counting bank holidays.'; },
+    subject: function (h) { return 'Your complaint' + (h.raw('cRef') ? ' (reference ' + h.t('cRef') + ')' : ''); },
+    body: function (h, v) {
+      var due = longDate(addWorkingDays(parseIso(v.date) || new Date(), 10));
+      return [
+      'Thank you for contacting us on ' + h.d('received') + '. We are sorry you have had reason to complain. We are dealing with this as a stage 1 complaint under our complaints policy.',
+      'Our understanding of your complaint is:',
+      { quote: h.t('summary') },
+      'If we have misunderstood anything, or there is more you would like us to know, please tell us.',
+      'We will look into your complaint and send you a full written response by <b>' + due + '</b>. If we need more time, we will write to explain why and give you a new date.',
+      'If you are unhappy with our response, you can ask for your complaint to be reviewed at stage 2. You can also contact the Housing Ombudsman Service at any time for free, independent advice: call 0300 111 3000 or visit www.housing-ombudsman.org.uk.'
+    ]; } },
+
+  { id: 'blank', group: 'General', title: 'Blank letter', code: '',
+    about: 'Any other letter, on organisation letterhead.',
+    fields: [F.subject, F.body],
+    subject: function (h) { return h.t('subject'); },
+    body: function (h) { return [h.para('body')]; } }
+];
+
+function clearDate(v) {
+  var b = num(v.balance), i = num(v.instalment), s = parseIso(v.startDate);
+  if (!(b > 0) || !(i > 0) || !s) return null;
+  var n = Math.ceil(b / i - 1e-9), d = new Date(s.getTime());
+  var f = v.frequency || 'week';
+  if (f === 'month') d.setMonth(d.getMonth() + (n - 1)); else d.setDate(d.getDate() + (n - 1) * (f === 'fortnight' ? 14 : 7));
+  return { n: n, date: d };
+}
+
+// ======================================================================
+// State
+// ======================================================================
+var state = {
+  letter: LETTERS[0],
+  values: {},          // per letter id
+  common: { date: today, name: '', addr: '', ref: '', sal: '', hand: false },
+  mode: 'one',         // 'one' | 'many'
+  batchText: '',
+  picks: [],           // tenants added from the list in batch mode: { t, balance }
+  rows: [],            // parsed batch rows
+  page: 0,
+  editing: false,
+  edited: null         // html of edited letter body
+};
+var sign = { name: '', title: '' };
+try { var sv = JSON.parse(store('lp-sign') || 'null'); if (sv) sign = sv; } catch (e) {}
+var startId = store('lp-letter');
+LETTERS.forEach(function (L) { if (L.id === startId) state.letter = L; });
+
+// ======================================================================
+// Sidebar
+// ======================================================================
+function renderList() {
+  var q = $('q').value.trim().toLowerCase(), host = $('list'), last = '';
+  host.innerHTML = '';
+  LETTERS.forEach(function (L) {
+    if (q && (L.title + ' ' + L.about + ' ' + L.group + ' ' + L.code).toLowerCase().indexOf(q) < 0) return;
+    if (L.group !== last) { host.appendChild(Object.assign(document.createElement('div'), { className: 'grp', textContent: L.group })); last = L.group; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'item'; b.setAttribute('aria-current', L === state.letter);
+    b.innerHTML = esc(L.title) + (L.code ? '<span class="code">' + esc(L.code) + '</span>' : '');
+    b.onclick = function () { selectLetter(L); };
+    host.appendChild(b);
+  });
+  if (!host.children.length) host.innerHTML = '<div class="grp" style="text-transform:none;letter-spacing:0">No letters match.</div>';
+}
+function selectLetter(L) {
+  state.letter = L; state.editing = false; state.edited = null; state.page = 0;
+  if (!L.batch) state.mode = 'one';
+  if (L.hand && state.common.hand === false && !state.common._handTouched) state.common.hand = true;
+  if (!L.hand && !state.common._handTouched) state.common.hand = false;
+  store('lp-letter', L.id);
+  renderList(); renderForm(); render();
+  $('form').scrollTop = 0;
+}
+
+// ======================================================================
+// Form
+// ======================================================================
+function vals() {
+  var id = state.letter.id;
+  if (!state.values[id]) {
+    var v = {}; state.letter.fields.forEach(function (f) { if (f.def != null) v[f.k] = f.def; else if (f.t === 'select') v[f.k] = f.opts[0][0]; });
+    state.values[id] = v;
+  }
+  return state.values[id];
+}
+function fieldHtml(f, v, scope) {
+  var id = 'f_' + scope + '_' + f.k, val = v[f.k] == null ? '' : v[f.k];
+  var lab = '<label for="' + id + '">' + esc(f.l) + (f.opt ? ' <span class="opt">(optional)</span>' : '') + '</label>';
+  var inp;
+  if (f.t === 'area') inp = '<textarea id="' + id + '" data-k="' + f.k + '" data-s="' + scope + '" rows="' + (f.rows || 3) + '" placeholder="' + esc(f.ph || '') + '">' + esc(val) + '</textarea>';
+  else if (f.t === 'select') inp = '<select id="' + id + '" data-k="' + f.k + '" data-s="' + scope + '">' + f.opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+  else if (f.t === 'check') return '<label class="chk"><input type="checkbox" id="' + id + '" data-k="' + f.k + '" data-s="' + scope + '"' + (val ? ' checked' : '') + '> ' + esc(f.l) + '</label>';
+  else if (f.t === 'money') inp = '<div class="money"><span>£</span><input type="text" inputmode="decimal" id="' + id + '" data-k="' + f.k + '" data-s="' + scope + '" value="' + esc(val) + '" placeholder="0.00"></div>';
+  else inp = '<input type="' + (f.t === 'date' ? 'date' : f.t === 'number' ? 'number' : 'text') + '" id="' + id + '" data-k="' + f.k + '" data-s="' + scope + '" value="' + esc(val) + '" placeholder="' + esc(f.ph || '') + '"' + (f.t === 'number' ? ' min="0"' : '') + '>';
+  return '<div class="fld" data-fk="' + scope + ':' + f.k + '">' + lab + inp + (f.help ? '<div class="help">' + esc(f.help) + '</div>' : '') + '</div>';
+}
+function renderForm() {
+  var L = state.letter, v = vals(), c = state.common, host = $('form');
+  var h ='<div class="form-head"><h1>' + esc(L.title) + '</h1><p>' + esc(L.about) + '</p></div>';
+
+  // recipient
+  h += '<div class="block"><h2>' + esc(L.recipLabel || 'Recipient') +
+       (L.batch ? '<span class="seg" role="group" aria-label="How many recipients"><button type="button" data-mode="one" aria-pressed="' + (state.mode === 'one') + '">One</button><button type="button" data-mode="many" aria-pressed="' + (state.mode === 'many') + '">Several</button></span>' : '') + '</h2>';
+  if (state.mode === 'many' && L.batch) {
+    if (TENANTS.length) h += batchPicker(L.fields.some(function (f) { return f.batch === 'balance'; }));
+    h += '<div class="fld" data-fk="c:batch"><label for="batchText">' + (TENANTS.length ? 'Or paste rows from Excel <span class="opt">(with the heading row)</span>' : 'Paste rows from Excel, with the heading row') + '</label><textarea id="batchText" rows="6" placeholder="Name&#9;Address&#9;Postcode&#9;Balance&#10;Ms J Smith&#9;Flat 2, 14 Maple Court, London&#9;AB1 2CD&#9;1250.40">' + esc(state.batchText) + '</textarea>' +
+         '<div class="help">Columns are matched by their heading: Name, Address (one or more columns), Postcode, Ref' + (L.fields.some(function (f) { return f.batch === 'balance'; }) ? ', Balance' : '') + ' and Salutation.' + (TENANTS.length ? ' Rows with a tenant ref from our list get their name and address filled in.' : '') + '</div></div>' +
+         '<div id="batchInfo" class="batch-info"></div>';
+  } else {
+    if (TENANTS.length) h += tenantPicker(L);
+    h += fieldHtml({ k: 'name', l: L.recipLabel ? 'Addressed to' : 'Name', t: 'text', ph: L.recipLabel ? 'e.g. Housing Benefit Department' : 'e.g. Ms Jane Smith', opt: !!L.recipLabel }, c, 'c');
+    h += fieldHtml({ k: 'addr', l: 'Address', t: 'area', ph: L.recipPh || 'Flat 2\n14 Maple Court\nLondon AB1 2CD' }, c, 'c');
+    h += '<div class="row2">' + fieldHtml({ k: 'ref', l: 'Tenant ref', t: 'text', opt: true }, c, 'c') +
+         fieldHtml({ k: 'sal', l: 'Salutation', t: 'text', opt: true, ph: L.formal ? 'Dear Sir or Madam' : (L.salPh || 'e.g. Dear Ms Smith') }, c, 'c') + '</div>';
+  }
+  h += '<label class="chk"><input type="checkbox" id="handChk"' + (c.hand ? ' checked' : '') + '> Hand delivered</label></div>';
+
+  // letter details
+  var detail = L.fields.map(function (f) {
+    return state.mode === 'many' && f.batch === 'balance' ? Object.assign({}, f, { opt: true, help: 'Taken from each tenant\'s balance above, or the Balance column of your paste. Fill this in only to use one amount for anyone without their own.' }) : f;
+  });
+  h +='<div class="block"><h2>Letter details</h2>';
+  h += fieldHtml({ k: 'date', l: 'Date of letter', t: 'date' }, c, 'c');
+  var i = 0;
+  while (i < detail.length) {
+    var f = detail[i], g = detail[i + 1];
+    var pairable = function (x) { return x && (x.t === 'date' || x.t === 'money' || x.t === 'number' || x.t === 'select') && !x.help; };
+    if (pairable(f) && pairable(g)) { h += '<div class="row2">' + fieldHtml(f, v, 'v') + fieldHtml(g, v, 'v') + '</div>'; i += 2; }
+    else { h += fieldHtml(f, v, 'v'); i++; }
+  }
+  h += '<div id="calc"></div></div>';
+
+  // signatory
+  h += '<div class="block"><h2>Signed by</h2><div class="row2">' + fieldHtml({ k: 'name', l: 'Your name', t: 'text' }, sign, 's') + fieldHtml({ k: 'title', l: 'Job title', t: 'text' }, sign, 's') + '</div>' +
+       '<div class="help" style="font-size:12px;color:var(--muted);margin-top:6px">Remembered on this computer for next time.</div></div>';
+  host.innerHTML = h;
+
+  host.querySelectorAll('[data-k]').forEach(function (el) {
+    var ev = el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'date' ? 'change' : 'input';
+    el.addEventListener(ev, function () {
+      var val = el.type === 'checkbox' ? el.checked : el.value, s = el.dataset.s;
+      if (s === 'c') state.common[el.dataset.k] = val;
+      else if (s === 's') { sign[el.dataset.k] = val; store('lp-sign', JSON.stringify(sign)); }
+      else vals()[el.dataset.k] = val;
+      render();
+    });
+    if (el.type === 'date' && ev === 'change') el.addEventListener('input', function () { el.dispatchEvent(new Event('change')); });
+  });
+  host.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { state.mode = b.dataset.mode; state.page = 0; state.editing = false; state.edited = null; renderForm(); render(); }; });
+  $('handChk').onchange = function () { state.common.hand = this.checked; state.common._handTouched = true; render(); };
+  var tp = $('tenantPick');
+  if (tp) tp.addEventListener('input', function () {
+    var t = TENANT_BY_LABEL[tp.value];
+    if (state.mode === 'many' && L.batch) { if (t) addPicks([t]); else showAddAll(tp.value); }
+    else if (t) pickTenant(t);
+  });
+  if (tp) tp.addEventListener('keydown', function (e) { var b = $('addAllBtn'); if (e.key === 'Enter' && b && !b.hidden) { e.preventDefault(); b.click(); } });
+  host.querySelectorAll('[data-pick]').forEach(function (el) {
+    el.addEventListener('input', function () { state.picks[+el.dataset.pick].balance = el.value; render(); });
+  });
+  host.querySelectorAll('[data-unpick]').forEach(function (b) {
+    b.onclick = function () { state.picks.splice(+b.dataset.unpick, 1); state.page = 0; renderForm(); render(); };
+  });
+  if ($('clearPicks')) $('clearPicks').onclick = function () { state.picks = []; state.page = 0; renderForm(); render(); };
+  var bt = $('batchText');
+  if (bt) bt.addEventListener('input', function () { state.batchText = bt.value; parseBatch(); state.page = 0; renderBatchInfo(); render(); });
+  if (bt) { parseBatch(); renderBatchInfo(); }
+}
+
+// ======================================================================
+// Tenant list (embedded by build.ps1 from the Pyramid export in source)
+// ======================================================================
+function tenantLabel(t) { return t.n + ' · ' + (t.p ? t.p + ', ' : '') + t.a; }
+var TENANT_BY_LABEL = {}, TENANT_BY_KEY = {};
+TENANTS.forEach(function (t) { TENANT_BY_LABEL[tenantLabel(t)] = t; if (t.k) TENANT_BY_KEY[t.k.toUpperCase()] = t; });
+var TENANCY_TYPES = { 'assured': 'Assured', 'assured shorthold': 'Assured shorthold', 'licence agreement': 'Licence', 'licence': 'Licence' };
+function tenantPicker(L) {
+  return '<div class="fld picker"><label for="tenantPick">Find a tenant <span class="opt">(optional)</span></label>' +
+    '<input type="text" id="tenantPick" list="tenantList" autocomplete="off" placeholder="Type a name, address or property key">' +
+    '<div class="help">' + (L.recipLabel ? 'Fills in the tenant name, address and tenancy type in the letter details.' : 'Fills in the name, address and tenant ref. You can still change them, or type your own.') +
+    (state.picked ? ' Last picked: <b>' + esc(state.picked) + '</b>.' : '') + '</div></div>';
+}
+function tenantAddr(t) {
+  var lines = [], unit = /^(flat|rm|room|unit)\b/i;
+  // keep "Flat 6, Rm B" on one line
+  t.a.split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
+    if (lines.length && unit.test(s) && unit.test(lines[lines.length - 1])) lines[lines.length - 1] += ', ' + s; else lines.push(s);
+  });
+  return lines.join('\n');
+}
+function matchTenants(q) {
+  q = q.trim().toLowerCase();
+  return q ? TENANTS.filter(function (t) { return tenantLabel(t).toLowerCase().indexOf(q) >= 0; }) : [];
+}
+function pickTenant(t) {
+  var c = state.common, addr = tenantAddr(t);
+  if (state.letter.recipLabel) {
+    var v = vals(); v.tName = t.n; v.tAddr = addr;
+    var ty = TENANCY_TYPES[(t.t || '').toLowerCase()]; if (ty) v.tType = ty;
+  } else { c.name = t.n; c.addr = addr; c.sal = ''; }
+  c.ref = t.k;
+  state.picked = t.n + (t.k ? ' (' + t.k + ')' : '');
+  state.edited = null; state.editing = false;
+  renderForm(); render();
+}
+
+// Several mode: a list of picked tenants, each with an optional balance
+function batchPicker(hasBal) {
+  var h = '<div class="fld picker"><label for="tenantPick">Add tenants</label>' +
+    '<div class="pick-row"><input type="text" id="tenantPick" list="tenantList" autocomplete="off" placeholder="Type a name, address or property key"><button type="button" class="btn small" id="addAllBtn" hidden></button></div>' +
+    '<div class="help">Pick tenants one at a time, or type part of an address (for example Maple Court) and add everyone who matches.</div>';
+  if (state.picks.length) {
+    h += '<ul class="picks">' + state.picks.map(function (p, i) {
+      return '<li><span class="pn">' + esc(p.t.n) + '<small>' + esc(firstLine(tenantAddr(p.t))) + (p.t.p ? ' · ' + esc(p.t.p) : '') + '</small></span>' +
+        (hasBal ? '<div class="money"><span>£</span><input type="text" inputmode="decimal" data-pick="' + i + '" value="' + esc(p.balance) + '" placeholder="Balance" aria-label="Arrears balance for ' + esc(p.t.n) + '"></div>' : '') +
+        '<button type="button" class="x" data-unpick="' + i + '" aria-label="Remove ' + esc(p.t.n) + '">×</button></li>';
+    }).join('') + '</ul>' +
+    '<div class="picks-foot">' + state.picks.length + ' tenant' + (state.picks.length === 1 ? '' : 's') + ' added<button type="button" class="btn small" id="clearPicks">Remove all</button></div>';
+  }
+  return h + '</div>';
+}
+function addPicks(list) {
+  var have = {};
+  state.picks.forEach(function (p) { have[tenantLabel(p.t)] = 1; });
+  list.forEach(function (t) { if (!have[tenantLabel(t)]) { state.picks.push({ t: t, balance: '' }); have[tenantLabel(t)] = 1; } });
+  state.page = 0;
+  renderForm(); render();
+  $('tenantPick').focus();
+}
+function showAddAll(q) {
+  var b = $('addAllBtn'), have = {};
+  state.picks.forEach(function (p) { have[tenantLabel(p.t)] = 1; });
+  var m = q.trim().length >= 3 ? matchTenants(q).filter(function (t) { return !have[tenantLabel(t)]; }) : [];
+  b.hidden = m.length < 2;
+  b.textContent = 'Add all ' + m.length;
+  b.title = m.map(function (t) { return t.n; }).join(', ');
+  b.onclick = function () { addPicks(m); };
+}
+
+// ======================================================================
+// Batch paste (from Excel: tab separated, first row = headings)
+// ======================================================================
+function parseBatch() {
+  var lines = state.batchText.replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); });
+  state.rows = []; state.batchCols = null;
+  if (lines.length < 2) return;
+  var sep = lines[0].indexOf('\t') >= 0 ? '\t' : ',';
+  var heads = lines[0].split(sep).map(function (s) { return s.trim().toLowerCase(); });
+  var map = heads.map(function (hd) {
+    if (/post\s*code|^pc$/.test(hd)) return 'postcode';
+    if (/salutation|^dear/.test(hd)) return 'sal';
+    if (/balance|arrears|owed|amount|debt/.test(hd)) return 'balance';
+    if (/\bref|account|tenancy no|tenant no/.test(hd)) return 'ref';
+    if (/addr|street|line|town|city|flat|property|house|road/.test(hd)) return 'addr';
+    if (/name|tenant/.test(hd)) return 'name';
+    return null;
+  });
+  state.batchCols = heads.map(function (hd, i) { return [hd, map[i]]; });
+  lines.slice(1).forEach(function (l) {
+    var cells = l.split(sep), r = { addr: [] };
+    cells.forEach(function (c, i) {
+      c = c.trim(); if (!c) return;
+      var m = map[i]; if (!m) return;
+      if (m === 'addr') r.addr.push(c); else if (m === 'postcode') r.postcode = c; else r[m] = c;
+    });
+    var addr = r.addr.join('\n').replace(/,\s*/g, '\n'); if (r.postcode) addr += (addr ? '\n' : '') + r.postcode.toUpperCase();
+    // a known tenant ref fills in anything missing from the tenant list (the Arrears Report copies name, ref and balance only)
+    var known = r.ref && TENANT_BY_KEY[r.ref.toUpperCase()];
+    if (known) { if (!r.name) r.name = known.n; if (!addr) addr = tenantAddr(known); }
+    if (r.name || addr) state.rows.push({ name: r.name || '', addr: addr, ref: r.ref || '', sal: r.sal || '', balance: r.balance ? String(num(r.balance)) : '' });
+  });
+}
+function renderBatchInfo() {
+  var el = $('batchInfo'); if (!el) return;
+  if (!state.rows.length) { el.innerHTML = state.batchText.trim() ? 'Paste at least a heading row and one tenant row.' : ''; return; }
+  var used = (state.batchCols || []).filter(function (c) { return c[1]; }).map(function (c) { return esc(c[0]) + ' → ' + { name: 'name', addr: 'address', postcode: 'postcode', balance: 'balance', ref: 'ref', sal: 'salutation' }[c[1]]; });
+  var ignored = (state.batchCols || []).filter(function (c) { return !c[1]; }).map(function (c) { return esc(c[0]); });
+  el.innerHTML = '<b>' + state.rows.length + ' letter' + (state.rows.length === 1 ? '' : 's') + '</b> ready. Matched: ' + used.join(', ') + (ignored.length ? '. Ignored: ' + ignored.join(', ') : '') + '.' +
+    '<table class="batch-table"><tr><th>#</th><th>Name</th><th>Postcode</th>' + (state.rows.some(function (r) { return r.balance; }) ? '<th>Balance</th>' : '') + '</tr>' +
+    state.rows.slice(0, 6).map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.addr.split('\n').pop()) + '</td>' + (r.balance ? '<td>' + money(num(r.balance)) + '</td>' : '') + '</tr>'; }).join('') +
+    (state.rows.length > 6 ? '<tr><td colspan="4">…and ' + (state.rows.length - 6) + ' more</td></tr>' : '') + '</table>';
+}
+
+// ======================================================================
+// Rendering letters
+// ======================================================================
+function helpers(v, recip) {
+  var gapsHere = [];
+  function gap(label) { gapsHere.push(label); return '<span class="gap">[' + esc(label) + ']</span>'; }
+  function label(k) { var f = F[k]; return f ? f.l : k; }
+  return {
+    gaps: gapsHere, gap: gap,
+    raw: function (k) { return v[k]; },
+    t: function (k) { var x = v[k]; return x && String(x).trim() ? esc(String(x).trim()) : gap(label(k)); },
+    d: function (k) { return v[k] ? esc(longDate(v[k])) : gap(label(k)); },
+    m: function (k) { var x = num(v[k]); return isNaN(x) ? gap(label(k)) : esc(money(x)); },
+    first: function (k) { var x = firstLine(v[k]); return x ? esc(x) : gap(label(k)); },
+    para: function (k) { var x = (v[k] || '').trim(); return x ? { paras: x.split(/\n\s*\n/).map(function (p) { return esc(p.trim()).replace(/\n/g, '<br>'); }) } : gap(label(k)); },
+    addr1: function () { var lines = String(recip.addr || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean); return lines.length ? esc(lines.slice(0, Math.min(2, lines.length - 1) || 1).join(', ')) : gap('address'); }
+  };
+}
+function blockHtml(b) {
+  if (typeof b === 'string') return '<p>' + b + '</p>';
+  if (b.ul) return '<ul>' + b.ul.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+  if (b.ol) return '<ol>' + b.ol.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>';
+  if (b.table) return '<table class="dt">' + b.table.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>';
+  if (b.quote) return '<blockquote>' + b.quote + '</blockquote>';
+  if (b.paras) return b.paras.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+  return '';
+}
+function salutation(recip, L) {
+  if (recip.sal && recip.sal.trim()) return recip.sal.trim().replace(/,$/, '');
+  if (L.formal) return 'Dear Sir or Madam';
+  if (L.salPh && !(recip.name || '').trim()) return L.salPh;
+  var n = (recip.name || '').trim();
+  if (!n) return null;
+  if (/^all /i.test(n)) return 'Dear Tenant';
+  return 'Dear ' + n;
+}
+function letterHtml(recip, v, idx) {
+  var L = state.letter, c = state.common, h = helpers(v, recip);
+  var sal = salutation(recip, L), formal = sal && /sir|madam/i.test(sal);
+  var name = (recip.name || '').trim(), addr = (recip.addr || '').trim();
+  var recipBlock = (name ? esc(name) + '\n' : '') + (addr ? esc(addr) : (L.recipLabel && name ? '' : h.gap('address')));
+  if (!name && !L.recipLabel && !L.salPh) recipBlock = h.gap('name') + '\n' + recipBlock;
+  var tref = (recip.ref || '').trim();
+  var ref = tref ? [L.code, tref].filter(Boolean).join('/') : (/^AR\d/.test(L.code) ? L.code : '');
+  var subject = L.subject(h, v);
+  var body = L.body(h, v).map(function (b) { return typeof b === 'string' ? blockHtml(b) : blockHtml(b); }).join('');
+  if (state.edited != null && state.mode === 'one') body = state.edited;
+  var pay = L.pay ? '<p>To pay, please use the bank details below and quote ' + (recip.ref && recip.ref.trim() ? 'your tenant reference <b>' + esc(recip.ref.trim()) + '</b>' : 'your name and address') + ' as the payment reference.</p>' +
+    '<table class="bank"><tr><th>Account name</th><th>Sort code</th><th>Account number</th></tr><tr><td>' + ORG.bank.name + '</td><td>' + ORG.bank.sort + '</td><td>' + ORG.bank.acc + '</td></tr></table>' : '';
+  // letters with bank details already ask the tenant to contact us, so skip the generic line to keep them to one page
+  var closing = L.pay || L.id === 'verify' ? '' : '<p>If you have any questions, please call us on ' + ORG.phone + '.</p>';
+  var signName = sign.name && sign.name.trim() ? esc(sign.name.trim()) : h.gap('your name');
+  var signTitle = sign.title && sign.title.trim() ? esc(sign.title.trim()) : h.gap('job title');
+  var enc = L.enc ? '<div class="enc">Enc: ' + L.enc.map(esc).join(', ') + '</div>' : '';
+
+  var html =
+    '<article class="sheet" data-i="' + idx + '">' +
+      '<div class="lh"><img src="LOGO_DATA_URI" alt="Oakridge Housing"><div class="addr">' + ORG.addr.map(esc).join('<br>') + '<br>Tel ' + ORG.phone + '<br>' + ORG.email + '<br>' + ORG.web + '</div></div>' +
+      '<div class="rule"></div>' +
+      '<div class="top"><div><div class="recip">' + recipBlock + '</div>' + (c.hand ? '<div class="hand">(Hand delivered)</div>' : '') + '</div>' +
+        '<div class="meta"><div>' + (c.date ? esc(longDate(c.date)) : h.gap('date')) + '</div>' + (ref ? '<div>Our ref: ' + esc(ref) + '</div>' : '') + '</div></div>' +
+      (L.urgent ? '<div class="urgent">URGENT</div>' : '') +
+      '<div class="sal">' + (sal ? esc(sal) + ',' : h.gap('salutation') + ',') + '</div>' +
+      '<div class="subj">Re: ' + subject + '</div>' +
+      '<div class="lb"' + (state.editing && state.mode === 'one' ? ' contenteditable="true"' : '') + '>' + body + '</div>' +
+      pay + closing +
+      '<div class="sign-row"><div class="sign">' + (formal ? 'Yours faithfully,' : 'Yours sincerely,') + '<div class="who">' + signName + '</div><div>' + signTitle + '</div></div>' + enc + '</div>' +
+      '<div class="foot">' + ORG.foot.map(esc).join('<br>') + '</div>' +
+    '</article>';
+  return { html: html, gaps: h.gaps };
+}
+
+var GOOD = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var WARN = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 13 12.5H1z" fill="currentColor"/></svg>';
+var allGaps = [];
+
+function recipients() {
+  var c = state.common;
+  if (state.mode === 'many' && state.letter.batch) {
+    var all = state.picks.map(function (p) {
+      return { name: p.t.n, addr: tenantAddr(p.t), ref: p.t.k, sal: '', balance: isNaN(num(p.balance)) ? '' : String(num(p.balance)) };
+    }).concat(state.rows);
+    return all.length ? all : [{ name: '', addr: '', ref: '', sal: '' }];
+  }
+  return [{ name: c.name, addr: c.addr, ref: c.ref, sal: c.sal }];
+}
+function render() {
+  var L = state.letter, v = vals(), list = recipients(), out = [], gaps = [];
+  list.forEach(function (r, i) {
+    var vv = Object.assign({}, v); if (r.balance) vv.balance = r.balance;
+    vv.date = state.common.date;
+    var res = letterHtml(r, vv, i);
+    out.push(res.html);
+    res.gaps.forEach(function (g) { gaps.push({ i: i, g: g }); });
+  });
+  allGaps = gaps;
+  // show one page at a time in batch mode, but print them all
+  var pages = $('pages');
+  pages.innerHTML = out.join('');
+  var many = list.length > 1;
+  if (state.page >= list.length) state.page = 0;
+  Array.prototype.forEach.call(pages.children, function (s, i) { s.style.display = !many || i === state.page ? '' : 'none'; });
+
+  // calc line
+  var calcEl = $('calc'); if (calcEl) { var t = L.calc ? L.calc(Object.assign({ date: state.common.date }, v)) : ''; calcEl.innerHTML = t ? '<div class="calc">' + t + '</div>' : ''; }
+
+  // missing highlights in the form
+  var miss = {};
+  gaps.forEach(function (g) { miss[g.g] = 1; });
+  document.querySelectorAll('.fld[data-fk]').forEach(function (el) {
+    var lab = el.querySelector('label'); var text = lab ? lab.firstChild.textContent.trim() : '';
+    var k = el.dataset.fk;
+    var hit = miss[text] || (k === 'c:name' && miss['name']) || (k === 'c:addr' && miss['address']) || (k === 'c:date' && miss['date']) || (k === 's:name' && miss['your name']) || (k === 's:title' && miss['job title']) || (k === 'c:batch' && (miss['name'] || miss['address']));
+    el.classList.toggle('missing', !!hit);
+  });
+
+  // status + buttons
+  var uniq = Object.keys(miss), st = $('status');
+  if (uniq.length) {
+    st.className = 'status bad'; st.innerHTML = WARN + 'Still needed: ' + esc(uniq.slice(0, 3).join(', ')) + (uniq.length > 3 ? ' and ' + (uniq.length - 3) + ' more' : '');
+  } else { st.className = 'status ok'; st.innerHTML = GOOD + (many ? list.length + ' letters ready to print' : 'Ready to print'); }
+  var pb = $('printBtn');
+  pb.disabled = uniq.length > 0;
+  pb.textContent = many ? 'Print all ' + list.length + ' or save as PDF' : 'Print or save as PDF';
+  pb.title = uniq.length ? 'Fill in the highlighted details first' : '';
+  $('copyBtn').disabled = many;
+  $('editBtn').disabled = many;
+  $('editBtn').textContent = state.editing ? 'Done editing' : state.edited != null ? 'Reset wording' : 'Edit wording';
+  $('editBtn').classList.toggle('on', state.editing);
+
+  // pager
+  var pg = $('pager');
+  if (many) {
+    pg.innerHTML = '<button class="btn small" id="pgPrev" type="button" aria-label="Previous letter">‹</button> Letter ' + (state.page + 1) + ' of ' + list.length + ' <button class="btn small" id="pgNext" type="button" aria-label="Next letter">›</button>';
+    $('pgPrev').onclick = function () { state.page = (state.page - 1 + list.length) % list.length; render(); };
+    $('pgNext').onclick = function () { state.page = (state.page + 1) % list.length; render(); };
+  } else pg.innerHTML = '';
+
+  // notices
+  var n = $('notice');
+  if (state.editing) { n.className = 'notice show'; n.textContent = 'Type straight onto the letter. Click Done editing when you have finished. Changes to the form won\'t update the wording until you reset it.'; }
+  else if (state.edited != null) { n.className = 'notice show'; n.textContent = 'You have changed the wording of this letter. Click Reset wording to go back to the standard text.'; }
+  else n.className = 'notice';
+
+  if (state.editing) {
+    var lb = pages.querySelector('.lb[contenteditable]');
+    if (lb) lb.addEventListener('input', function () { state.edited = lb.innerHTML; });
+  }
+  fit(); checkOverflow();
+}
+
+// scale the A4 sheet to the space available
+function fit() {
+  var stage = $('stage'), pages = $('pages');
+  var avail = stage.clientWidth - (innerWidth <= 980 ? 32 : 48);
+  var z = Math.min(1, avail / 794);
+  pages.style.zoom = z;
+  pages.style.width = innerWidth <= 980 ? '794px' : '';
+}
+function checkOverflow() {
+  var px = 297 / 25.4 * 96;
+  document.querySelectorAll('.sheet').forEach(function (s) {
+    var old = s.querySelector('.over'); if (old) old.remove();
+    var foot = s.querySelector('.foot'); var content = 0;
+    Array.prototype.forEach.call(s.children, function (ch) { if (ch !== foot) content = Math.max(content, ch.offsetTop + ch.offsetHeight); });
+    if (content > px - 22 / 25.4 * 96) { var o = document.createElement('div'); o.className = 'over'; o.innerHTML = '<span>Runs onto a second page</span>'; s.appendChild(o); }
+  });
+}
+
+// ======================================================================
+// Actions
+// ======================================================================
+$('printBtn').onclick = function () {
+  if (allGaps.length) return;
+  if (state.editing) { state.editing = false; render(); }
+  // print every letter in a batch, not just the one on screen
+  var sheets = document.querySelectorAll('.sheet');
+  sheets.forEach(function (s) { s.style.display = ''; });
+  var title = document.title;
+  var c = state.common, L = state.letter;
+  document.title = (L.title + (state.mode === 'one' && c.name ? ' - ' + c.name : '') + ' - ' + (c.date || today)).replace(/[\\/:*?"<>|]/g, '');
+  window.print();
+  document.title = title;
+  render();
+};
+$('copyBtn').onclick = function () {
+  var s = document.querySelector('.sheet'); if (!s) return;
+  var clone = s.cloneNode(true);
+  clone.querySelectorAll('.lh, .rule, .foot, .over').forEach(function (x) { x.remove(); });
+  var text = clone.innerText.replace(/\n{3,}/g, '\n\n').trim();
+  var html = '<div style="font-family:Arial,sans-serif;font-size:10.5pt;line-height:1.45">' + clone.innerHTML + '</div>';
+  var done = function () { var b = $('copyBtn'); b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  } catch (e) { fallbackCopy(text); done(); }
+};
+function fallbackCopy(text) { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
+$('editBtn').onclick = function () {
+  if (state.editing) { state.editing = false; }
+  else if (state.edited != null) { if (confirm('Go back to the standard wording? Your changes to the text will be lost.')) state.edited = null; }
+  else state.editing = true;
+  render();
+  if (state.editing) { var lb = document.querySelector('.lb[contenteditable]'); if (lb) lb.focus(); }
+};
+$('q').addEventListener('input', renderList);
+$('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = document.querySelector('.item'); if (b) b.click(); } });
+$('helpBtn').onclick = function () { $('help').showModal(); };
+window.addEventListener('resize', fit);
+window.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+    e.preventDefault();
+    if (allGaps.length) alert('This letter still has details missing. They are highlighted in yellow. Fill them in, then print.');
+    else $('printBtn').click();
+  }
+});
+
+// theme
+var root = document.documentElement, tb = $('themeBtn');
+function applyTheme(t) { if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); tb.textContent = t === 'dark' ? 'Dark' : t === 'light' ? 'Light' : 'Auto'; }
+applyTheme(store('lp-theme') || null);
+tb.onclick = function () { var c = root.getAttribute('data-theme'); var nx = !c ? 'light' : c === 'light' ? 'dark' : null; applyTheme(nx); store('lp-theme', nx || ''); };
+
+var tl = $('tenantList');
+Object.keys(TENANT_BY_LABEL).forEach(function (lab) { var o = document.createElement('option'); o.value = lab; tl.appendChild(o); });
+
+renderList(); renderForm(); render();
+if (!store('lp-seen')) { store('lp-seen', '1'); setTimeout(function () { $('help').showModal(); }, 300); }
+})();
+</script>
+</body>
+</html>
